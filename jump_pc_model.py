@@ -523,7 +523,7 @@ def switzerland_holds_lead(question, anchors, favorite, underdog):
     for arg in range(10):
         for sui in range(10):
             p_score = nb_pmf(arg, lambda_inputs['fav_goals'], goal_dispersion_r) * nb_pmf(sui, lambda_inputs['und_goals'], goal_dispersion_r)
-            p_never = max(0, (arg - sui + 1)) / (arg + sui + 1)
+            p_never = max(0, (arg - sui + 1)) / (arg + 1)
             prob_switzerland_never_leads += p_score * p_never
     prob = 1 - prob_switzerland_never_leads
 
