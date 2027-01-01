@@ -103,10 +103,9 @@ lambda_favorite_goals, lambda_underdog_goals = team_lambdas(match_anchors, favor
 first_half_goals = 0.45   # fraction of goals/shots in 1st half
 second_half_goals = 0.55   # fraction of goals/shots in 2nd half
 
-# lambdas (calculated from past WC2026 stats), except for goals, which are market-derived
+# lambdas (calculated from past WC2026 stats)
 
-lambda_inputs = {
-    'fav_goals': 1.35,            'und_goals': 1.05,   
+lambda_inputs = {   
     'fav_sot_rate': 5.043,        'und_sot_rate': 5.551,
     'fav_foul_rate': 11.951,      'und_foul_rate': 12.694,
     'fav_card_rate': 0.997,       'und_card_rate': 1.578,
@@ -273,7 +272,7 @@ def skellam_more_cards(question, anchors, favorite, underdog):
 # before half/before break/stoppage time functions
 
 def nil_nil_ht(question, anchors, favorite, underdog):
-    lambda_total_goals = lambda_inputs['fav_goals'] + lambda_inputs['und_goals']
+    lambda_total_goals = lambda_favorite_goals + lambda_underdog_goals
     lambda_first_half = lambda_total_goals * first_half_goals
     prob = nb_pmf(0, lambda_first_half, goal_dispersion_r)
 
@@ -297,22 +296,21 @@ def corners_before_first_break(question, anchors, favorite, underdog):
     return round(prob, 4)
 
 def goal_before_1st_break(question, anchors, favorite, underdog):
-    lambda_total = lambda_inputs['fav_goals'] + lambda_inputs['und_goals']
+    lambda_total = lambda_favorite_goals + lambda_underdog_goals
     lambda_first_break = lambda_total * (22/90)
     prob = 1 - poisson.cdf(0, lambda_first_break)
 
     return round(prob, 4)
 
 def goal_after_1st_break(question, anchors, favorite, underdog):
-    lambda_favorite, lambda_underdog = team_lambdas(anchors, favorite, underdog)
-    lambda_total = lambda_favorite + lambda_underdog
+    lambda_total = lambda_favorite_goals + lambda_underdog_goals
     lambda_first_break = lambda_total * (29/90)
     prob = 1 - poisson.cdf(0, lambda_first_break)
 
     return round(prob, 4)
 
 def goal_after_2nd_break(question, anchors, favorite, underdog):
-    lambda_total = lambda_inputs['fav_goals'] + lambda_inputs['und_goals']
+    lambda_total = lambda_favorite_goals + lambda_underdog_goals
     lambda_second_break = lambda_total * (29/90)
     prob = 1 - poisson.cdf(0, lambda_second_break)
 
@@ -438,10 +436,10 @@ def spain_5plus_shooters(question, anchors, favorite, underdog):
     return round(prob, 4)
 
 def either_team_2goals_same_half(question, anchors, favorite, underdog):
-    lam_esp_1h = lambda_inputs['fav_goals'] * 0.45
-    lam_esp_2h = lambda_inputs['fav_goals'] * 0.55
-    lam_arg_1h = lambda_inputs['und_goals'] * 0.45
-    lam_arg_2h = lambda_inputs['und_goals'] * 0.55
+    lam_esp_1h = lambda_favorite_goals * 0.45
+    lam_esp_2h = lambda_favorite_goals * 0.55
+    lam_arg_1h = lambda_underdog_goals * 0.45
+    lam_arg_2h = lambda_underdog_goals * 0.55
 
     # P(no team scores 2+ in 1st half) = P(ESP<=1 in 1H) * P(ARG<=1 in 1H)
     p_none_1h = nb_cdf(1, lam_esp_1h, goal_dispersion_r) * nb_cdf(1, lam_arg_1h, goal_dispersion_r)
@@ -466,7 +464,7 @@ def argentina_win_wc(question, anchors, favorite, underdog):
 
 # prob = prob(goal) * prob(assist | goal scored)
 def first_goal_has_assist(question, anchors, favorite, underdog):
-    lambda_total_goals = lambda_inputs['fav_goals'] + lambda_inputs['und_goals']
+    lambda_total_goals = lambda_favorite_goals + lambda_underdog_goals
     prob_goal = nb_sf(0, lambda_total_goals, goal_dispersion_r)
     prob_assist_given_goal = 0.75
     prob = prob_goal * prob_assist_given_goal
@@ -522,7 +520,7 @@ def switzerland_holds_lead(question, anchors, favorite, underdog):
     prob_switzerland_never_leads = 0.0
     for arg in range(10):
         for sui in range(10):
-            p_score = nb_pmf(arg, lambda_inputs['fav_goals'], goal_dispersion_r) * nb_pmf(sui, lambda_inputs['und_goals'], goal_dispersion_r)
+            p_score = nb_pmf(arg, lambda_favorite_goals, goal_dispersion_r) * nb_pmf(sui, lambda_underdog_goals, goal_dispersion_r)
             p_never = max(0, (arg - sui + 1)) / (arg + 1)
             prob_switzerland_never_leads += p_score * p_never
     prob = 1 - prob_switzerland_never_leads
