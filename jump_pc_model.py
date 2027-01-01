@@ -336,9 +336,9 @@ def card_first_half(question, anchors, favorite, underdog):
 
 def team_scores_both_halves(question, anchors, favorite, underdog):
     if favorite in question:
-        lam = lambda_favorite
+        lam = lambda_favorite_goals
     elif underdog in question:
-        lam = lambda_underdog
+        lam = lambda_underdog_goals
     
     prob_score_1st = nb_sf(0, lam * 0.45, goal_dispersion_r)
     prob_score_2nd = nb_sf(0, lam * 0.55, goal_dispersion_r)
@@ -570,9 +570,9 @@ def halftime_tied(question, anchors, favorite, underdog):
 def team_scores_first(question, anchors, favorite, underdog):
     lambda_total = lambda_favorite_goals + lambda_underdog_goals
     if favorite in question:
-        prob = (lambda_favorite / lambda_total) * (1 - poisson.cdf(0, lambda_total))
+        prob = (lambda_favorite_goals / lambda_total) * (1 - poisson.cdf(0, lambda_total))
     elif underdog in question:
-        prob = (lambda_underdog / lambda_total) * (1 - poisson.cdf(0, lambda_total))
+        prob = (lambda_underdog_goals / lambda_total) * (1 - poisson.cdf(0, lambda_total))
     
     return round(prob, 4)
 
