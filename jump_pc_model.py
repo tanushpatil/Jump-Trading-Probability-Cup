@@ -58,7 +58,7 @@ def get_kalshi_anchors(match, date):
     
 match_anchors, team_a, team_b = get_kalshi_anchors(match = 'ESPARG', date = '26JUL19') # year + month + day
 
-if match_anchors[f'Reg Time: {team_a}'] > match_anchors[f'Reg Time: {team_b}']:
+if match_anchors[f'Reg Time: {team_a}'] >= match_anchors[f'Reg Time: {team_b}']:
     favorite = team_a
     underdog = team_b
     fav_prob = match_anchors[f'Reg Time: {team_a}']
@@ -454,9 +454,9 @@ def either_team_2goals_same_half(question, anchors, favorite, underdog):
 def argentina_win_wc(question, anchors, favorite, underdog):
     prob_arg_win_reg = anchors['Reg Time: Argentina']
     prob_draw_reg = anchors['Reg Time: Tie'] 
-    prob_arg_win_et = prob_draw_reg * 0.45
-    prob_draw_et = prob_draw_reg * 0.25
-    prob_arg_win_penalties = prob_draw_reg * prob_draw_et * 0.5
+    prob_arg_win_et = prob_draw_reg * 0.225
+    prob_draw_et = prob_draw_reg * 0.55
+    prob_arg_win_penalties = prob_draw_et * 0.5
 
     prob = prob_arg_win_reg + prob_arg_win_et + prob_arg_win_penalties
 
@@ -538,7 +538,7 @@ def both_halves_same_goals(question, anchors, favorite, underdog):
     return round(prob, 4)
 
 def penalty_or_red_card(question, anchors, favorite, underdog):
-    prob_penalty = 0.12
+    prob_penalty = 0.3
     lambda_red = 0.7 * (1/3) + 0.3 * 0.35
     prob_red_card = 1 - math.exp(-lambda_red)
     prob = prob_penalty + prob_red_card - (prob_penalty * prob_red_card)
