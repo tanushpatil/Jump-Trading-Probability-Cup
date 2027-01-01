@@ -103,10 +103,10 @@ lambda_favorite_goals, lambda_underdog_goals = team_lambdas(match_anchors, favor
 first_half_goals = 0.45   # fraction of goals/shots in 1st half
 second_half_goals = 0.55   # fraction of goals/shots in 2nd half
 
-# lambdas (calculated from past WC2026 stats)
+# lambdas (calculated from past WC2026 stats), except for goals, which are market-derived
 
 lambda_inputs = {
-    'fav_goals': 1.35,            'und_goals': 1.05,   # market-derived — REPLACE raw weighted
+    'fav_goals': 1.35,            'und_goals': 1.05,   
     'fav_sot_rate': 5.043,        'und_sot_rate': 5.551,
     'fav_foul_rate': 11.951,      'und_foul_rate': 12.694,
     'fav_card_rate': 0.997,       'und_card_rate': 1.578,
