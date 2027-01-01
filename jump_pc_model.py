@@ -405,7 +405,7 @@ def any_player_scores_2plus(question, anchors, favorite, underdog):
 
     prob_none_2plus = 1.0
     for player, lam in player_lambdas.items():
-        prob_none_2plus *= nb_cdf(1, lam) 
+        prob_none_2plus *= nb_cdf(1, lam, goal_dispersion_r) 
 
     prob = 1 - prob_none_2plus
     return round(prob, 4)
