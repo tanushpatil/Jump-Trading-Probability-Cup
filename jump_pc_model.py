@@ -326,7 +326,9 @@ def goal_in_2nd_half_stoppage(question, anchors, favorite, underdog):
     return round(prob, 4)
 
 def card_first_half(question, anchors, favorite, underdog):
-    lambda_total_cards = lambda_inputs['fav_card_rate'] + lambda_inputs['und_card_rate']
+    lambda_team_cards = lambda_inputs['fav_card_rate'] + lambda_inputs['und_card_rate']
+    lambda_ref_cards = lambda_inputs['ref_card_rate']
+    lambda_total_cards = lambda_ref_cards * 0.7 + 0.3 * lambda_team_cards
     first_half_fraction = 0.5
     lambda_first_half_cards = lambda_total_cards * first_half_fraction
     prob = 1 - poisson.cdf(0, lambda_first_half_cards)
@@ -473,7 +475,7 @@ def first_goal_has_assist(question, anchors, favorite, underdog):
     return round(prob, 4)
 
 def penalty_kick_scored(question, anchors, favorite, underdog):
-    prob_penalty = 0.30
+    prob_penalty = 0.30 # 2022 WC had 23 penalties / 64 matches = 0.36 per match, 1 - e^(-0.36) = 30%
     prob_penalty_scored = 0.80
     prob = prob_penalty * prob_penalty_scored
 
@@ -585,7 +587,7 @@ def penalty_shootout(question, anchors, favorite, underdog):
 def cards_vs_goals(question, anchors, favorite, underdog):
     lambda_team_cards = lambda_inputs['fav_card_rate'] + lambda_inputs['und_card_rate']
     lambda_ref_cards = lambda_inputs['ref_card_rate']
-    lambda_total_cards = (lambda_team_cards + lambda_ref_cards) / 2
+    lambda_total_cards = lambda_ref_cards * 0.7 + 0.3 * lambda_team_cards
     lambda_total_goals = lambda_favorite_goals + lambda_underdog_goals
 
     prob = 0.0
