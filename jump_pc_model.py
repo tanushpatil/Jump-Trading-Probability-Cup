@@ -303,6 +303,7 @@ def goal_before_1st_break(question, anchors, favorite, underdog):
     return round(prob, 4)
 
 def goal_after_1st_break(question, anchors, favorite, underdog):
+    # goal after 1st break and before halftime
     lambda_total = lambda_favorite_goals + lambda_underdog_goals
     lambda_first_break = lambda_total * (29/90)
     prob = nb_sf(0, lambda_first_break, goal_dispersion_r)
