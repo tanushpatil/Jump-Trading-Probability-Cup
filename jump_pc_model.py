@@ -90,11 +90,13 @@ match_questions = [
     "Will Argentina win the World Cup?"
 ]
 
+goal_dispersion_r = 6.0
+
 def team_lambdas(anchors, favorite, underdog):
     favorite_score = anchors.get(f'Reg Time: {favorite} over 0.5 goals')
     underdog_score = anchors.get(f'Reg Time: {underdog} over 0.5 goals')
-    lambda_favorite_goals = -math.log(max(1 - favorite_score, 0.01))
-    lambda_underdog_goals = -math.log(max(1 - underdog_score, 0.01))
+    lambda_favorite_goals = goal_dispersion_r * (max(1 - favorite_score, 0.01) ** (-1 / goal_dispersion_r) - 1)
+    lambda_underdog_goals = goal_dispersion_r * (max(1 - underdog_score, 0.01) ** (-1 / goal_dispersion_r) - 1)
     return lambda_favorite_goals, lambda_underdog_goals
 
 lambda_favorite_goals, lambda_underdog_goals = team_lambdas(match_anchors, favorite, underdog)
@@ -121,8 +123,6 @@ lambda_inputs = {
 }
 
 # negative binomial functions
-
-goal_dispersion_r = 6.0
 
 def nb_pmf(k, lam, r):
     r = goal_dispersion_r 
