@@ -298,21 +298,21 @@ def corners_before_first_break(question, anchors, favorite, underdog):
 def goal_before_1st_break(question, anchors, favorite, underdog):
     lambda_total = lambda_favorite_goals + lambda_underdog_goals
     lambda_first_break = lambda_total * (22/90)
-    prob = 1 - poisson.cdf(0, lambda_first_break)
+    prob = nb.sf(0, lambda_first_break, goal_dispersion_r)
 
     return round(prob, 4)
 
 def goal_after_1st_break(question, anchors, favorite, underdog):
     lambda_total = lambda_favorite_goals + lambda_underdog_goals
     lambda_first_break = lambda_total * (29/90)
-    prob = 1 - poisson.cdf(0, lambda_first_break)
+    prob = nb.sf(0, lambda_first_break, goal_dispersion_r)
 
     return round(prob, 4)
 
 def goal_after_2nd_break(question, anchors, favorite, underdog):
     lambda_total = lambda_favorite_goals + lambda_underdog_goals
     lambda_second_break = lambda_total * (29/90)
-    prob = 1 - poisson.cdf(0, lambda_second_break)
+    prob = nb.sf(0, lambda_second_break, goal_dispersion_r)
 
     return round(prob, 4)
 
@@ -320,7 +320,7 @@ def goal_in_2nd_half_stoppage(question, anchors, favorite, underdog):
     lambda_total_goals = lambda_favorite_goals + lambda_underdog_goals
     stoppage_fraction = 6.0/96.0
     lambda_stoppage = lambda_total_goals * stoppage_fraction
-    prob = 1 - poisson.cdf(0, lambda_stoppage)
+    prob = nb.sf(0, lambda_stoppage, goal_dispersion_r)
 
     return round(prob, 4)
 
@@ -568,9 +568,9 @@ def halftime_tied(question, anchors, favorite, underdog):
 def team_scores_first(question, anchors, favorite, underdog):
     lambda_total = lambda_favorite_goals + lambda_underdog_goals
     if favorite in question:
-        prob = (lambda_favorite_goals / lambda_total) * (1 - poisson.cdf(0, lambda_total))
+        prob = (lambda_favorite_goals / lambda_total) * nb.sf(0, lambda_total, goal_dispersion_r)
     elif underdog in question:
-        prob = (lambda_underdog_goals / lambda_total) * (1 - poisson.cdf(0, lambda_total))
+        prob = (lambda_underdog_goals / lambda_total) * nb.sf(0, lambda_total, goal_dispersion_r)
     
     return round(prob, 4)
 
