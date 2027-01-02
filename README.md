@@ -1,5 +1,5 @@
 # Jump-Trading-Probability-Cup
-A probabilistic forecasting project developed for the 2026 Jump Trading FIFA World Cup Probability Cup. The competition involved submitting probabilities for 10-15 questions per match, such as "Will Messi have 1+ shots on target?" or "Will Norway have more corners than Senegal?" I finished in the top 6% of 4,000+ competitors, earning 1,920 Relative Brier Points across 551 forecasts.
+A probabilistic forecasting project developed for the 2026 Jump Trading FIFA World Cup Probability Cup. The competition involved submitting probabilities for 10-15 questions per match, such as "Will Messi have 1+ shots on target?" or "Will Norway have more corners than Senegal?" I finished in 248th (top 6%) of 4,000+ competitors, earning 1,807 Relative Brier Points across 548 forecasts (my bot finished 235th with 1908 RBP due to me submitting different predictions with it). 
 
 ## Scoring
 
