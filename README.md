@@ -9,9 +9,9 @@ Forecasts were scored using Relative Brier Points (RBP). For each question, my B
 
 Kalshi: Team goal forecasts began from Kalshi market prices. A set of anchors was pulled from Kalshi for every match to "anchor" each forecast with liquid market prices. The anchors included each team's win price, draw price, each team scoring 1+ goal, match having 1+ goal, and both teams scoring, among other anchors (full set of anchors in model file). These anchors were used as inputs to the probability distributions utilized to model each question. For goal and match-result questions, I also used related Kalshi prices to model them.
 
-FBref: FBref was used for cards and corners questions that didn't have Kalshi markets. Questions like "Will there be 4+ cards in the match?" did not have a corresponding Kalshi market price, so I utilized each team's FBref statistics from past matches in WC2026 to model such questions (for example, if Sweden has played 2 matches in the group stage and is currently playing their 3rd, I would use card data from their first 2 matches to model a cards question). 
+FBref: FBref was used for cards, corners, shots, offsides, and player questions that didn't have Kalshi markets. Questions like "Will there be 4+ cards in the match?" did not have a corresponding Kalshi market price, so I utilized each team's FBref statistics from past matches in WC2026 to model such questions (for example, if Sweden has played 2 matches in the group stage and is currently playing their 3rd, I would use card data from their first 2 matches to model a cards question). 
 
-NOTE: the above FBref method only worked because I joined the competition when most teams were playing their 2nd group stage match, so at the very least I had data from their first group stage match. My thought process was that the matches in WC2026 were the best indicators for predicting statistics in future WC2026 matches (rather than using matches before WC2026, such as in WC Qualifying, since those would be against different teams and would not mirror the same conditions as the actual WC). Intuitively, my predictions became more accurate as the competition progressed since I had more WC2026 matches to use data from. But if had I joined from the beginning, I would have defaulted to using Kalshi prices (as well as sportsbooks like DraftKings and FanDuel) for liquid markets and would have estimated probabilities of questions not on Kalshi using matches from before the WC (but as close to the WC as possible) and related market probabilities.
+NOTE: the above FBref method only worked because I joined the competition when most teams were playing their 2nd group stage match, so at the very least I had data from their first group stage match. My thought process was that the matches in WC2026 were the best indicators for predicting statistics in future WC2026 matches (rather than using matches before WC2026, such as in WC Qualifying, since those would be against different teams and would not mirror the same conditions as the actual WC). Intuitively, my predictions became more accurate as the competition progressed since I had more WC2026 matches to use data from. But if I had joined from the beginning, I would have defaulted to using Kalshi prices (as well as sportsbooks like DraftKings and FanDuel) for liquid markets and would have estimated probabilities of questions not on Kalshi using matches from before the WC (but as close to the WC as possible) and related market probabilities.
 
 ## Core Inputs
 
@@ -54,7 +54,7 @@ def total_shots(question, anchors, favorite, underdog):
     return round(prob, 4)
 ```
 
-The above example is for a total shots question (Will there be __ or more total shots?"). It computes an expected total shots using the favorite team's shot rate and underdog shot rate. It then takes in the question (the question_function_map at the bottom of the model maps the specific question in match_questions, so this function would only take in a total shots question). It would then get the specific string in the question that says "__ or more total shots" where __ has the shot threshold for the question. It then converts the number in the string to an integer and uses a Poisson distribution to derive the probability of __ or more shots. The rest of the functions work similarly.
+The above example is for a total shots question ("Will there be __ or more total shots?"). It computes an expected total shots using the favorite team's shot rate and underdog shot rate. It then takes in the question (the question_function_map at the bottom of the model maps the specific question in match_questions, so this function would only take in a total shots question). It would then get the specific string in the question that says "__ or more total shots" where __ has the shot threshold for the question. It then converts the number in the string to an integer and uses a Poisson distribution to derive the probability of __ or more shots. The rest of the functions work similarly.
 
 After probabilities were computed for all questions, I routed the probabilities to Google Gemini to flag any inconsistencies (certain questions could be correlated with others - submitting a high probability for a team scoring 2+ goals but submitting a low probability for the same team having more than 4 shots on target is not consistent). I also manually checked lineups to see if certain players being mentioned in the questions were in the starting lineup or on the bench. Lineups were posted about an hour before the match, so after I had my probabilities, I would check if a certain player who I forecasted to have 2+ shots on target was on the bench - meaning he would likely be substituted on around the 60th-70th minute, giving him a much lower chance of having 2+ shots on target. I would then manually decrease the probability (if I forecasted that question to be 40%, for example, I would submit 15-20% instead, since my 40% was under the assumption that he was playing the entire match, but 15-20% is a stronger estimate if he is only playing 20-40 minutes). This may have been a source of edge, since many contestants would submit higher probabilities despite those players being on the bench, and often those questions would resolve to NO because the player either wouldn't come on or would come on for a very short period of time.
 
@@ -66,13 +66,18 @@ I evaluated performance by tracking my Relative Brier Points compared to other c
 
 Some of these limitations may have been detailed above, but they are detailed here as well:
 
-1. Many Kalshi markets had already priced most of these statistics in.
+1. FBref stats came from a small sample of matches per team, so the estimates from them are noisy. 
 2. The overdispersion parameter wasn't fitted to historical data so it was a less reliable estimate.
 3. Kalshi was only one market I used - I definitely should have used sportsbooks and other liquid estimates to get more reliable predictions.
 
 ## Setup
 
-To run this properly, you would need to import the requests, re, and math libraries. And you would also need to import skellam, poisson, nbinom from scipy.stats. The base url for Kalshi works exactly how it is written in the model with no API key.
+To run the model, install these dependencies:
+```bash
+pip install requests scipy
+```
+
+The base url for Kalshi works exactly how it is written in the model with no API key.
 
 ## Changes After Competition
-I later reviewed the model and fixed many mistakes, including how expected goals were backed out of Kalshi prices. My competition forecasts came from the earlier version, so this code won't give the same exact results. 
+I later reviewed the model and fixed many mistakes, including how expected goals were backed out of Kalshi prices. My competition forecasts came from the earlier version, and some were adjusted by hand, so this code won't give the same exact results. 
